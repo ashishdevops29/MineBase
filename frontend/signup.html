@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MineBase - Login</title>
+    <title>MineBase - Sign Up</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -18,7 +18,7 @@
                     <a href="./index.html" class="font-bold text-2xl text-blue-400">MineBase</a>
                 </div>
                 <div class="flex items-center">
-                    <a href="./signup.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Sign Up</a>
+                    <a href="./login.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Login</a>
                 </div>
             </div>
         </div>
@@ -26,8 +26,12 @@
 
     <main class="max-w-md mx-auto mt-16 px-4">
         <div class="bg-gray-800 p-8 rounded-lg shadow-xl">
-            <h2 class="text-3xl font-bold text-center mb-6">Login</h2>
-            <form id="loginForm">
+            <h2 class="text-3xl font-bold text-center mb-6">Create an Account</h2>
+            <form id="signupForm">
+                <div class="mb-4">
+                    <label for="username" class="block text-sm font-medium text-gray-400 mb-2">Username</label>
+                    <input type="text" id="username" name="username" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
                 <div class="mb-4">
                     <label for="email" class="block text-sm font-medium text-gray-400 mb-2">Email</label>
                     <input type="email" id="email" name="email" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
@@ -37,12 +41,12 @@
                     <input type="password" id="password" name="password" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
                 </div>
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-300">
-                    Login
+                    Sign Up
                 </button>
             </form>
             <div id="error" class="hidden bg-red-500 text-white p-3 rounded-lg mt-4 text-sm"></div>
             <p class="text-center text-gray-400 mt-6 text-sm">
-                Don't have an account? <a href="./signup.html" class="text-blue-400 hover:underline">Sign up here</a>
+                Already have an account? <a href="./login.html" class="text-blue-400 hover:underline">Log in here</a>
             </p>
         </div>
     </main>
@@ -50,32 +54,33 @@
     <script>
         // --- CONFIGURATION ---
         const config = {
-            API_URL: 'http://localhost:3000/api'
+            API_URL: 'http://minebase.bisht.sbs:5000/api'
         };
 
         // --- ELEMENT REFERENCES ---
-        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
         const errorDiv = document.getElementById('error');
 
         // --- EVENT LISTENER ---
-        loginForm.addEventListener('submit', async (e) => {
+        signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             errorDiv.classList.add('hidden');
 
+            const username = e.target.username.value;
             const email = e.target.email.value;
             const password = e.target.password.value;
 
             try {
-                const response = await fetch(`${config.API_URL}/auth/login`, {
+                const response = await fetch(`${config.API_URL}/auth/signup`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify({ username, email, password })
                 });
 
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(data.message || 'Login failed');
+                    throw new Error(data.message || 'Signup failed');
                 }
 
                 localStorage.setItem('minebase_token', data.token);

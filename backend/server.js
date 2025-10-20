@@ -15,6 +15,11 @@ const app = express();
 const server = http.createServer(app); // Create an HTTP server from the Express app
 const wss = new WebSocket.Server({ server }); // Create a WebSocket server on top of the HTTP server
 const PORT = process.env.PORT || 3000;
+const corsOptions = {
+  origin: 'minebase.bisht.sbs',
+  optionsSuccessStatus: 200
+};
+app.use(cors(corsOptions));
 
 // --- IN-MEMORY PROCESS STORE ---
 const runningServers = {};
