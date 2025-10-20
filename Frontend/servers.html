@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineBase - Your Servers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .btn-primary {
+            background-color: #007bff;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-success { background-color: #28a745; }
+        .btn-success:hover { background-color: #218838; }
+        .btn-danger { background-color: #dc3545; }
+        .btn-danger:hover { background-color: #c82333; }
+        .btn-warning { background-color: #ffc107; color: #212529; }
+        .btn-warning:hover { background-color: #e0a800; }
+        .status-badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .status-online { background-color: #28a745; color: white; }
+        .status-offline { background-color: #6c757d; color: white; }
+        .console-log {
+            background-color: #1a202c;
+            color: #a0aec0;
+            font-family: monospace;
+            font-size: 0.875rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+    <nav class="bg-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="./index.html" class="font-bold text-2xl text-blue-400">MineBase</a>
+                    <div class="hidden md:flex md:ml-6 space-x-4">
+                        <a href="./dashboard.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Dashboard</a>
+                        <a href="./servers.html" class="px-3 py-2 rounded-md text-sm font-medium bg-gray-900 text-white">Your Servers</a>
+                        <a href="./support.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Support</a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <a href="./account.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Account</a>
+                    <button id="logoutBtn" class="ml-4 px-3 py-2 rounded-md text-sm font-medium text-white bg-red-600 hover:bg-red-700">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold">Your Servers</h1>
+            <button id="createServerBtn" class="btn-primary text-white font-bold py-2 px-4 rounded-lg shadow-md">
+                Create New Server
+            </button>
+        </div>
+
+        <div id="serverList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Server cards will be injected here by JavaScript -->
+        </div>
+
+        <div id="loading" class="text-center py-10">
+            <p class="text-lg">Loading your servers...</p>
+        </div>
+         <div id="error" class="hidden bg-red-500 text-white p-4 rounded-lg mt-4"></div>
+    </main>
+
+    <script>
+        // --- CONFIGURATION ---
+        const config = {
+            API_URL: 'http://localhost:3000/api',
+            WS_URL: 'ws://localhost:3000'
+        };
+
+        // --- ELEMENT REFERENCES ---
+        const serverList = document.getElementById('serverList');
+        const loading = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const createServerBtn = document.getElementById('createServerBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        let webSocket;
+
+        // --- AUTHENTICATION & INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('minebase_token');
+            if (!token) {
+                window.location.href = './login.html';
+                return;
+            }
+            fetchServers(token);
+            connectWebSocket(token);
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('minebase_token');
+            window.location.href = './login.html';
+        });
+
+        // --- WEBSOCKET CONNECTION ---
+        function connectWebSocket(token) {
+            webSocket = new WebSocket(`${config.WS_URL}?token=${token}`);
+
+            webSocket.onopen = () => console.log('WebSocket connection established.');
+            webSocket.onmessage = (event) => handleWebSocketMessage(JSON.parse(event.data));
+            webSocket.onclose = () => {
+                console.log('WebSocket connection closed. Attempting to reconnect...');
+                setTimeout(() => connectWebSocket(token), 5000);
+            };
+            webSocket.onerror = (error) => console.error('WebSocket error:', error);
+        }
+
+        function handleWebSocketMessage(data) {
+            switch (data.type) {
+                case 'status_update':
+                    updateServerCard(data.server);
+                    break;
+                case 'log':
+                    appendLogToConsole(data.serverId, data.message);
+                    break;
+                case 'server_deleted':
+                    document.getElementById(`server-${data.serverId}`)?.remove();
+                    break;
+            }
+        }
+
+        // --- API CALLS ---
+        async function fetchApi(endpoint, options = {}) {
+            const token = localStorage.getItem('minebase_token');
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers,
+            };
+            if (token) {
+                headers['x-auth-token'] = token;
+            }
+
+            const response = await fetch(`${config.API_URL}${endpoint}`, { ...options, headers });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'An unknown error occurred' }));
+                throw new Error(errorData.message || `Request failed with status ${response.status}`);
+            }
+            return response.json();
+        }
+
+        async function fetchServers() {
+            try {
+                const servers = await fetchApi('/servers');
+                displayServers(servers);
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        createServerBtn.addEventListener('click', async () => {
+            const serverName = prompt('Enter a name for your new server:');
+            if (!serverName || serverName.trim() === '') return;
+
+            try {
+                const newServer = await fetchApi('/servers', {
+                    method: 'POST',
+                    body: JSON.stringify({ name: serverName })
+                });
+                addServerCard(newServer);
+            } catch (err) {
+                showError(err.message);
+            }
+        });
+
+        async function handleServerAction(serverId, action) {
+            try {
+                await fetchApi(`/servers/${serverId}/${action}`, { method: 'POST' });
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        async function deleteServer(serverId) {
+            if (!confirm('Are you sure you want to delete this server permanently?')) return;
+            try {
+                await fetchApi(`/servers/${serverId}`, { method: 'DELETE' });
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+        
+        // --- UI RENDERING ---
+        function displayServers(servers) {
+            serverList.innerHTML = '';
+            if (servers.length === 0) {
+                serverList.innerHTML = '<p class="text-gray-400 col-span-full text-center">You have no servers yet. Create one to get started!</p>';
+            } else {
+                servers.forEach(addServerCard);
+            }
+        }
+        
+        function addServerCard(server) {
+             const serverCard = document.createElement('div');
+             serverCard.className = 'bg-gray-800 rounded-lg p-6 shadow-xl';
+             serverCard.id = `server-${server._id}`;
+             serverCard.innerHTML = createServerCardHTML(server);
+             serverList.appendChild(serverCard);
+             attachButtonListeners(server._id);
+        }
+
+        function updateServerCard(server) {
+            const serverCard = document.getElementById(`server-${server._id}`);
+            if (serverCard) {
+                serverCard.innerHTML = createServerCardHTML(server);
+                attachButtonListeners(server._id);
+            }
+        }
+        
+        function createServerCardHTML(server) {
+            const isOnline = server.status === 'Online';
+            return `
+                <div class="flex justify-between items-start">
+                    <h2 class="text-xl font-bold">${server.name}</h2>
+                    <span class="status-badge ${isOnline ? 'status-online' : 'status-offline'}">${server.status}</span>
+                </div>
+                <div class="mt-4 space-x-2">
+                    <button data-action="start" class="btn-success text-white font-bold py-2 px-4 rounded ${isOnline ? 'opacity-50 cursor-not-allowed' : ''}" ${isOnline ? 'disabled' : ''}>Start</button>
+                    <button data-action="stop" class="btn-warning font-bold py-2 px-4 rounded ${!isOnline ? 'opacity-50 cursor-not-allowed' : ''}" ${!isOnline ? 'disabled' : ''}>Stop</button>
+                    <button data-action="delete" class="btn-danger text-white font-bold py-2 px-4 rounded">Delete</button>
+                </div>
+                <pre class="console-log hidden" id="console-${server._id}"><code></code></pre>
+            `;
+        }
+
+        function attachButtonListeners(serverId) {
+            const serverCard = document.getElementById(`server-${serverId}`);
+            serverCard.querySelector('button[data-action="start"]').addEventListener('click', () => handleServerAction(serverId, 'start'));
+            serverCard.querySelector('button[data-action="stop"]').addEventListener('click', () => handleServerAction(serverId, 'stop'));
+            serverCard.querySelector('button[data-action="delete"]').addEventListener('click', () => deleteServer(serverId));
+        }
+        
+        function appendLogToConsole(serverId, logMessage) {
+            const consoleEl = document.getElementById(`console-${serverId}`);
+            if (consoleEl) {
+                consoleEl.classList.remove('hidden');
+                const codeEl = consoleEl.querySelector('code');
+                codeEl.textContent += logMessage;
+                consoleEl.scrollTop = consoleEl.scrollHeight;
+            }
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+        }
+    </script>
+</body>
+</html>
+

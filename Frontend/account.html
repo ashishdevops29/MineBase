@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineBase - Account</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+    <nav class="bg-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="./index.html" class="font-bold text-2xl text-blue-400">MineBase</a>
+                    <div class="hidden md:flex md:ml-6 space-x-4">
+                        <a href="./dashboard.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Dashboard</a>
+                        <a href="./servers.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Your Servers</a>
+                        <a href="./support.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Support</a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <a href="./account.html" class="px-3 py-2 rounded-md text-sm font-medium bg-gray-900 text-white">Account</a>
+                    <button id="logoutBtn" class="ml-4 px-3 py-2 rounded-md text-sm font-medium text-white bg-red-600 hover:bg-red-700">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-6">Account Management</h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Update Details Section -->
+            <div class="bg-gray-800 p-6 rounded-lg shadow-xl">
+                <h2 class="text-xl font-bold mb-4">Update Your Details</h2>
+                <form id="updateDetailsForm">
+                    <div class="mb-4">
+                        <label for="username" class="block text-sm font-medium text-gray-400 mb-2">Username</label>
+                        <input type="text" id="username" name="username" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="email" class="block text-sm font-medium text-gray-400 mb-2">Email</label>
+                        <input type="email" id="email" name="email" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-300">Save Changes</button>
+                </form>
+                <div id="detailsMessage" class="hidden p-3 rounded-lg mt-4 text-sm"></div>
+            </div>
+
+            <!-- Change Password Section -->
+            <div class="bg-gray-800 p-6 rounded-lg shadow-xl">
+                <h2 class="text-xl font-bold mb-4">Change Password</h2>
+                <form id="changePasswordForm">
+                    <div class="mb-4">
+                        <label for="currentPassword" class="block text-sm font-medium text-gray-400 mb-2">Current Password</label>
+                        <input type="password" id="currentPassword" name="currentPassword" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="newPassword" class="block text-sm font-medium text-gray-400 mb-2">New Password</label>
+                        <input type="password" id="newPassword" name="newPassword" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-300">Update Password</button>
+                </form>
+                 <div id="passwordMessage" class="hidden p-3 rounded-lg mt-4 text-sm"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- CONFIGURATION ---
+        const config = {
+            API_BASE_URL: 'http://localhost:3000/api'
+        };
+
+        // --- ELEMENT REFERENCES ---
+        const updateDetailsForm = document.getElementById('updateDetailsForm');
+        const changePasswordForm = document.getElementById('changePasswordForm');
+        const usernameInput = document.getElementById('username');
+        const emailInput = document.getElementById('email');
+        const detailsMessage = document.getElementById('detailsMessage');
+        const passwordMessage = document.getElementById('passwordMessage');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // --- AUTHENTICATION & INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!localStorage.getItem('minebase_token')) {
+                window.location.href = './login.html';
+                return;
+            }
+            fetchUserDetails();
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('minebase_token');
+            window.location.href = './login.html';
+        });
+
+        // --- API CALLS ---
+        async function fetchApi(endpoint, options = {}) {
+            const token = localStorage.getItem('minebase_token');
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers,
+            };
+            if (token) {
+                headers['x-auth-token'] = token;
+            }
+
+            const response = await fetch(`${config.API_BASE_URL}${endpoint}`, { ...options, headers });
+            const data = await response.json().catch(() => ({})); 
+
+            if (!response.ok) {
+                throw new Error(data.message || `Request failed with status ${response.status}`);
+            }
+            return data;
+        }
+
+        async function fetchUserDetails() {
+            try {
+                const user = await fetchApi('/auth/me');
+                usernameInput.value = user.username;
+                emailInput.value = user.email;
+            } catch (err) {
+                showMessage(detailsMessage, err.message, true);
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        updateDetailsForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newUsername = usernameInput.value;
+            const newEmail = emailInput.value;
+
+            try {
+                await fetchApi('/account/details', {
+                    method: 'PUT',
+                    body: JSON.stringify({ username: newUsername, email: newEmail })
+                });
+                showMessage(detailsMessage, 'Details updated successfully!');
+            } catch (err) {
+                showMessage(detailsMessage, err.message, true);
+            }
+        });
+
+        changePasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const currentPassword = e.target.currentPassword.value;
+            const newPassword = e.target.newPassword.value;
+
+            try {
+                await fetchApi('/account/password', {
+                    method: 'PUT',
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                showMessage(passwordMessage, 'Password updated successfully!');
+                e.target.reset(); 
+            } catch (err) {
+                showMessage(passwordMessage, err.message, true);
+            }
+        });
+        
+        // --- UI HELPERS ---
+        function showMessage(element, message, isError = false) {
+            element.textContent = message;
+            element.className = isError 
+                ? 'bg-red-500 text-white p-3 rounded-lg mt-4 text-sm' 
+                : 'bg-green-500 text-white p-3 rounded-lg mt-4 text-sm';
+            element.classList.remove('hidden');
+            setTimeout(() => element.classList.add('hidden'), 5000);
+        }
+    </script>
+</body>
+</html>
+
+ 

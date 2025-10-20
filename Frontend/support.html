@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineBase - Support</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .btn-primary {
+            background-color: #48bb78;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #38a169;
+        }
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid #fff;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+    <nav class="bg-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="./index.html" class="font-bold text-2xl text-blue-400">MineBase</a>
+                    <div class="hidden md:flex md:ml-6 space-x-4">
+                        <a href="./dashboard.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Dashboard</a>
+                        <a href="./servers.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Your Servers</a>
+                        <a href="./support.html" class="px-3 py-2 rounded-md text-sm font-medium bg-gray-900 text-white">Support</a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <a href="./account.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white">Account</a>
+                    <button id="logoutBtn" class="ml-4 px-3 py-2 rounded-md text-sm font-medium text-white bg-red-600 hover:bg-red-700">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-2xl mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-2">Get Help</h1>
+        <p class="text-gray-400 mb-6">Submit a support ticket and our team will get back to you.</p>
+
+        <div class="bg-gray-800 p-6 rounded-lg shadow-xl">
+            <form id="supportForm">
+                <div class="mb-4">
+                    <label for="subject" class="block text-sm font-medium text-gray-400 mb-2">Subject</label>
+                    <input type="text" id="subject" name="subject" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="mb-6">
+                    <label for="message" class="block text-sm font-medium text-gray-400 mb-2">Message</label>
+                    <textarea id="message" name="message" rows="6" class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" required></textarea>
+                </div>
+                <button id="submitBtn" type="submit" class="w-full flex justify-center items-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-300 disabled:opacity-50">
+                    <span class="btn-text">Send Message</span>
+                    <div class="spinner hidden ml-2"></div>
+                </button>
+            </form>
+            <div id="responseMessage" class="hidden p-3 rounded-lg mt-4 text-sm"></div>
+        </div>
+    </main>
+
+    <script>
+        // --- CONFIGURATION ---
+        const config = {
+            API_URL: 'http://localhost:3000/api'
+        };
+
+        // --- ELEMENT REFERENCES ---
+        const supportForm = document.getElementById('supportForm');
+        const responseMessage = document.getElementById('responseMessage');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = submitBtn.querySelector('.btn-text');
+        const spinner = submitBtn.querySelector('.spinner');
+
+        // --- AUTHENTICATION & INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!localStorage.getItem('minebase_token')) {
+                window.location.href = './login.html';
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('minebase_token');
+            window.location.href = './login.html';
+        });
+
+        // --- EVENT LISTENER ---
+        supportForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setLoading(true);
+
+            const subject = e.target.subject.value;
+            const message = e.target.message.value;
+            const token = localStorage.getItem('minebase_token');
+
+            try {
+                const response = await fetch(`${config.API_URL}/support/ticket`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-auth-token': token
+                    },
+                    body: JSON.stringify({ subject, message })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to send message');
+                }
+                
+                showMessage(data.message || 'Your message has been sent successfully!');
+                e.target.reset();
+
+            } catch (err) {
+                showMessage(err.message, true);
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // --- UI HELPERS ---
+        function showMessage(message, isError = false) {
+            responseMessage.textContent = message;
+            responseMessage.className = isError 
+                ? 'bg-red-500 text-white p-3 rounded-lg mt-4 text-sm' 
+                : 'bg-green-500 text-white p-3 rounded-lg mt-4 text-sm';
+            responseMessage.classList.remove('hidden');
+            setTimeout(() => responseMessage.classList.add('hidden'), 5000);
+        }
+
+        function setLoading(isLoading) {
+            submitBtn.disabled = isLoading;
+            if (isLoading) {
+                btnText.classList.add('hidden');
+                spinner.classList.remove('hidden');
+            } else {
+                btnText.classList.remove('hidden');
+                spinner.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
+

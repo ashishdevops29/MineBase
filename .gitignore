@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Environment Variables
+backend/.env
+
+# Cloudflare Tunnel config
+config.yml
+
+#Git token
+backend/gittoken.txt
+
+

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineBase | Minecraft servers. Free. Forever.</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome CDN for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles to match theme */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c; /* A dark theme */
+            color: #e2e8f0;
+        }
+        .header-bg {
+            background-color: rgba(26, 32, 44, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        .hero-section {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8)), url('https://placehold.co/1920x1080/2d3748/1a202c?text=Minecraft+World');
+            background-size: cover;
+            background-position: center;
+        }
+        .btn-primary {
+            background-color: #2b6cb0;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #2c5282;
+        }
+        .feature-card {
+            background-color: #2d3748;
+            border: 1px solid #4a5568;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(43, 108, 176, 0.2), 0 4px 6px -2px rgba(43, 108, 176, 0.1);
+        }
+        .section-bg {
+            background-color: #2d3748;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header Section -->
+    <header id="header" class="header-bg sticky top-0 z-50 w-full border-b border-gray-700">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="#" class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-server mr-3 text-blue-400"></i>
+                        MineBase
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="servers.html" class="text-gray-300 hover:text-white transition">Create your server</a>
+                    <a href="#" class="text-gray-300 hover:text-white transition">About us</a>
+                    <a href="support.html" class="text-gray-300 hover:text-white transition">Support</a>
+                </nav>
+
+                <!-- Social and Auth Buttons -->
+                <div class="hidden md:flex items-center space-x-4">
+                     <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-discord"></i></a>
+                     <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter"></i></a>
+                     <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook"></i></a>
+                     <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram"></i></a>
+                     <a href="login.html" class="ml-4 px-4 py-2 text-sm font-medium text-white bg-gray-600 rounded-md hover:bg-gray-700 transition">Log in</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-300 hover:text-white focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-gray-800">
+            <nav class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="servers.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-700">Create your server</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-700">About us</a>
+                <a href="support.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-700">Support</a>
+            </nav>
+            <div class="pt-4 pb-3 border-t border-gray-700">
+                <div class="flex items-center px-5 justify-center">
+                    <a href="login.html" class="w-full text-center px-4 py-2 text-sm font-medium text-white bg-gray-600 rounded-md hover:bg-gray-700 transition">Log in</a>
+                </div>
+                <div class="mt-3 px-2 space-y-1 flex justify-center space-x-4">
+                     <a href="#" class="p-2 text-gray-400 hover:text-white"><i class="fab fa-discord fa-lg"></i></a>
+                     <a href="#" class="p-2 text-gray-400 hover:text-white"><i class="fab fa-twitter fa-lg"></i></a>
+                     <a href="#" class="p-2 text-gray-400 hover:text-white"><i class="fab fa-facebook fa-lg"></i></a>
+                     <a href="#" class="p-2 text-gray-400 hover:text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section py-32 md:py-48 text-center text-white">
+            <div class="container mx-auto px-4">
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-black uppercase tracking-wider">Minecraft servers.</h1>
+                <h2 class="text-4xl md:text-6xl lg:text-7xl font-black uppercase tracking-wider text-blue-400">Free. Forever.</h2>
+                <p class="mt-6 max-w-2xl mx-auto text-lg md:text-xl text-gray-300">
+                    Your personal Minecraft server, where you can play with your friends all day and all night.
+                </p>
+                <div class="mt-10">
+                    <a href="servers.html" class="btn-primary text-white font-bold py-4 px-10 rounded-full text-xl uppercase tracking-wider transform hover:scale-105 transition-transform">
+                        <i class="fas fa-play mr-3"></i> Play
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="py-20 bg-gray-900">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-3xl font-bold text-white mb-2">Why so good?</h2>
+                <p class="text-gray-400 mb-12">We are the biggest and best free Minecraft server hosting provider.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Feature Cards... -->
+                    <div class="feature-card rounded-lg p-8">
+                        <i class="fas fa-gift text-blue-400 text-4xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">Free</h3>
+                        <p class="text-gray-400">We are free, and we will always be free for everyone at any time. There are no hidden costs or fees.</p>
+                    </div>
+                    <div class="feature-card rounded-lg p-8">
+                        <i class="fas fa-mouse-pointer text-blue-400 text-4xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">Easy to use</h3>
+                        <p class="text-gray-400">We don't know what could be easier than pressing a button. MineBase is so easy to use, it's for everyone.</p>
+                    </div>
+                    <div class="feature-card rounded-lg p-8">
+                        <i class="fas fa-gamepad text-blue-400 text-4xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">Built for Playing</h3>
+                        <p class="text-gray-400">We provide servers that you can actually play on. You get real, reliable servers without lag.</p>
+                    </div>
+                    <div class="feature-card rounded-lg p-8">
+                        <i class="fas fa-cogs text-blue-400 text-4xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">Full Customization</h3>
+                        <p class="text-gray-400">Adjust everything on your server. Install any mods or plugins you want and play the way you like.</p>
+                    </div>
+                    <div class="feature-card rounded-lg p-8">
+                        <i class="fas fa-shield-alt text-blue-400 text-4xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">DDoS Protected</h3>
+                        <p class="text-gray-400">Your server is fully DDoS protected for free to keep you safe from attacks.</p>
+                    </div>
+                    <div class="feature-card rounded-lg p-8">
+                        <i class="fas fa-life-ring text-blue-400 text-4xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">Awesome Support</h3>
+                        <p class="text-gray-400">If you need help, we are here to help. We provide the best support in your language.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA Section -->
+        <section class="py-20 section-bg">
+            <div class="container mx-auto px-4 text-center">
+                 <h2 class="text-3xl md:text-4xl font-bold text-white">Create your server now!</h2>
+                 <p class="mt-4 max-w-xl mx-auto text-lg text-gray-300">
+                    Get your own personal Minecraft server for free.
+                </p>
+                <div class="mt-8">
+                    <a href="servers.html" class="btn-primary text-white font-bold py-4 px-10 rounded-full text-xl uppercase tracking-wider transform hover:scale-105 transition-transform">
+                         <i class="fas fa-server mr-3"></i> Get Yours Now
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- About Column -->
+                <div>
+                    <h4 class="text-white font-bold mb-4">MineBase</h4>
+                    <p class="text-sm">We are the biggest and best free Minecraft server hosting provider. Play with your friends now!</p>
+                     <div class="mt-4 flex space-x-4">
+                         <a href="#" class="hover:text-white"><i class="fab fa-discord"></i></a>
+                         <a href="#" class="hover:text-white"><i class="fab fa-twitter"></i></a>
+                         <a href="#" class="hover:text-white"><i class="fab fa-facebook"></i></a>
+                         <a href="#" class="hover:text-white"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <!-- Company, Info, Help Columns... -->
+                <div>
+                    <h4 class="text-white font-bold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white">About us</a></li>
+                        <li><a href="#" class="hover:text-white">Jobs</a></li>
+                        <li><a href="#" class="hover:text-white">Team</a></li>
+                        <li><a href="#" class="hover:text-white">Brand</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Information</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white">Imprint</a></li>
+                        <li><a href="#" class="hover:text-white">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Help</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="support.html" class="hover:text-white">Support</a></li>
+                        <li><a href="#" class="hover:text-white">Suggest a plugin</a></li>
+                        <li><a href="#" class="hover:text-white">Partnership</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 border-t border-gray-800 pt-8 text-center text-sm">
+                <p>&copy; 2025 MineBase. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript for Mobile Menu -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
+
